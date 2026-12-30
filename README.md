@@ -1,8 +1,8 @@
-# River Level API and data lake
+# River Level API and data warehouse
 
-River level forecasts for 1,957 gauges in England and Wales, up to 72 hours ahead: served by a free public API, and kept as issued in a small data lake so they can be scored against what the rivers did.
+River level forecasts for 1,957 gauges in England and Wales, up to 72 hours ahead: served by a free public API, and kept as issued in a small data lake and warehouse, so they can be scored against what the rivers did.
 
-[![test](https://github.com/danielthomascooper/river-level-api/actions/workflows/test.yml/badge.svg)](https://github.com/danielthomascooper/river-level-api/actions/workflows/test.yml) · **[api.habrt.com](https://api.habrt.com)** · website: [flood.habrt.com](https://flood.habrt.com)
+[![test](https://github.com/danielthomascooper/river-level-api/actions/workflows/test.yml/badge.svg)](https://github.com/danielthomascooper/river-level-api/actions/workflows/test.yml) · **[api.habrt.com](https://api.habrt.com)** · [tables and lineage](https://danielthomascooper.github.io/river-level-api/) · website: [flood.habrt.com](https://flood.habrt.com)
 
 ```bash
 curl "https://api.habrt.com/v1/gauges?q=thames+reading"
@@ -20,7 +20,8 @@ flowchart LR
   ingest --> store[(One read-only SQLite<br>file per run)]
   store --> api[rla.app<br>FastAPI] --> caddy[Caddy<br>HTTPS] --> users[API users]
   ingest --> files[Website files] --> caddy --> site[flood.habrt.com]
-  store -- nightly copy --> build[lake.build] --> lake[(Parquet, by date)] --> duck[DuckDB]
+  store -- nightly copy --> build[lake.build] --> lake[(Parquet, by date)] --> dbt[dbt on DuckDB<br>tested tables]
+  warn[Official flood<br>messages since 2006] --> lake
 ```
 
 ## Design choices
@@ -44,14 +45,26 @@ flowchart LR
 
 Levels are metres on each gauge's own scale and times are UTC. A day in `forecast_daily` runs 09:00 to 09:00. A null chance means the river was already at that height, or the gauge's chances aren't dependable enough to give.
 
-How far off were the forecasts, and did the 90% range hold?
+## The warehouse
+
+`warehouse/` is a [dbt](https://www.getdbt.com) project that turns the lake into tested tables. [Browse the tables and their lineage](https://danielthomascooper.github.io/river-level-api/).
+
+| Table | What it answers |
+|---|---|
+| `fct_forecast_scored` | What did we say 1 to 72 hours ahead, and what happened? Updated incrementally, because a forecast is only scored as its hours come to pass |
+| `fct_high_crossing` | Each time a river reached High: did we say so, and how early? |
+| `fct_flood_message` | Official flood messages since 2006, cleaned of the archive's many spellings and its duplicates, in UTC |
+| `accuracy_by_lead` | Forecast error by hours ahead and river state |
+| `issue_quality` | Was any run late, missing or thin? |
+| `dim_gauge`, `dim_warning_area` | Gauges and official warning areas |
 
 ```sql
-select lead_h, round(100 * avg(error_m), 1) as error_cm, round(100 * avg(in_90::int)) as in_range_pct
-from hourly_scored
-where lead_h in (6, 24, 72)
+select lead_h, round(100 * avg(error_m), 1) as error_cm, round(100 * avg(in_90_range::int)) as in_range_pct
+from fct_forecast_scored
 group by lead_h order by lead_h;
 ```
+
+Checks run on every build: one row per forecast hour, ranges in order, chances that make sense against each other, every key matched, and no missing runs. GitHub runs them all on made-up data at each push.
 
 Known gaps: hourly runs start on 19 December 2026, and those before 30 December 16:00 were rebuilt from the saved model output. Daily issues from 10 October to 15 November 2026 are missing.
 
@@ -64,6 +77,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest
 .venv/bin/python -m rla.ingest --root data daily ../river-level-outlook/public/data/v1
 RLA_DATA=data .venv/bin/python -m uvicorn --factory rla.app:from_env
+```
+
+To try the warehouse on made-up data:
+
+```bash
+.venv/bin/pip install -r warehouse/requirements.txt
+.venv/bin/python -m warehouse.sample sample
+cd warehouse && LAKE=../sample DBT_PROFILES_DIR=. ../.venv/bin/dbt build
 ```
 
 `deploy/install.sh` sets up an Ubuntu 26.04 server once, as root. After that `deploy/push.sh user@host` ships the committed code without root.

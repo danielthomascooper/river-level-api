@@ -1,0 +1,15 @@
+name: river_levels
+version: "1.0.0"
+profile: river_levels
+model-paths: [models]
+test-paths: [tests]
+flags:
+  send_anonymous_usage_stats: false
+vars:
+  lake: "{{ env_var('LAKE', '../lake-data') }}"
+  leads: [1, 3, 6, 12, 24, 48, 72]
+  flag_chance: 0.3
+models:
+  river_levels:
+    staging: {+materialized: view}
+    marts: {+materialized: table}

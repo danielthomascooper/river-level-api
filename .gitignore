@@ -1,4 +1,11 @@
 __pycache__/
-.venv/
+.venv*/
 .pytest_cache/
 /data/
+warehouse/target/
+warehouse/logs/
+warehouse/dbt_packages/
+warehouse/.user.yml
+*.duckdb
+/sample/
+/lake-data/

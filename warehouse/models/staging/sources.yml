@@ -1,0 +1,17 @@
+version: 2
+sources:
+  - name: lake
+    description: Parquet files written by lake.build and lake.warnings.
+    meta:
+      external_location: "read_parquet('{{ env_var('LAKE', '../lake-data') }}/{name}/*/*.parquet', hive_partitioning = false)"
+    tables:
+      - name: forecast_hourly
+      - name: issue_hourly
+      - name: forecast_daily
+      - name: observed_hourly
+      - name: gauges
+        meta: {external_location: "read_parquet('{{ env_var('LAKE', '../lake-data') }}/gauges.parquet')"}
+      - name: flood_messages
+        meta: {external_location: "read_parquet('{{ env_var('LAKE', '../lake-data') }}/flood_messages.parquet')"}
+      - name: gauge_warning_areas
+        meta: {external_location: "read_parquet('{{ env_var('LAKE', '../lake-data') }}/gauge_warning_areas.parquet')"}

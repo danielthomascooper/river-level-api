@@ -1,0 +1,49 @@
+version: 2
+models:
+  - name: dim_gauge
+    description: One row per river gauge. Heights are metres on the gauge's own scale.
+    columns:
+      - {name: gauge_id, description: The website's gauge id., data_tests: [unique, not_null]}
+      - {name: raised_m, description: Height the daily peak passes on about 36 days a year., data_tests: [not_null]}
+      - {name: high_m, description: About 18 days a year., data_tests: [not_null]}
+      - {name: very_high_m, description: About 4 days a year., data_tests: [not_null]}
+      - {name: thresholds_provisional, description: "Heights derived from RiverLevels.uk's records (CC BY-SA 2.0 UK)."}
+      - {name: is_steady, description: The level barely moves, so the bands say little.}
+      - {name: warning_areas, description: Official flood warning areas linked to the gauge.}
+  - name: dim_warning_area
+    description: One row per Environment Agency flood alert or warning area that has ever had a message.
+    columns:
+      - {name: area_code, data_tests: [unique, not_null]}
+  - name: fct_flood_message
+    description: Official flood messages since 2006, one row each. Contains Environment Agency information, OGL v3.
+    columns:
+      - {name: message_id, data_tests: [unique, not_null]}
+      - {name: sent_at, description: UTC, data_tests: [not_null]}
+      - name: area_code
+        data_tests: [{relationships: {arguments: {to: ref('dim_warning_area'), field: area_code}}}]
+      - name: severity
+        description: Flood Watch, the name before 2010, counts as an alert.
+        data_tests: [not_null, {accepted_values: {arguments: {values: [alert, warning, severe_warning]}}}]
+  - name: fct_forecast_scored
+    description: Hourly forecasts at chosen hours ahead beside the level that followed.
+    columns:
+      - {name: issued, description: When the forecast was made for., data_tests: [not_null]}
+      - name: gauge_id
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_gauge'), field: gauge_id}}}]
+      - {name: lead_h, description: Hours between the issue and the hour forecast.}
+      - {name: error_m, description: Distance between the middle forecast and the level., data_tests: [not_null]}
+      - {name: in_90_range, description: The level fell between p05 and p95.}
+      - {name: level_band, description: "Band the river was in at that hour, known only afterwards."}
+  - name: fct_high_crossing
+    description: Each time a river first reached High after a day below it, and the first forecast in the 24 hours before that gave it a 30% chance or more.
+    columns:
+      - name: gauge_id
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_gauge'), field: gauge_id}}}]
+      - {name: was_flagged, description: False also where the gauge's chances are not given.}
+      - {name: hours_ahead, description: From the first flagged forecast to the crossing.}
+  - name: accuracy_by_lead
+    description: Forecast error by hours ahead and the band the river turned out to be in. Picking hours by outcome favours cases that were under-forecast.
+  - name: issue_quality
+    description: One row per hourly run, for spotting late, missing or thin runs.
+    columns:
+      - {name: issued, data_tests: [unique, not_null]}
