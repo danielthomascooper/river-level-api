@@ -3,7 +3,7 @@ import json
 import pytest
 from starlette.testclient import TestClient
 
-from rla import ingest
+from rla import ingest, shape
 from rla.app import create_app
 from rla.limit import Buckets, client_key
 from rla.shape import parse_time
@@ -181,3 +181,10 @@ def test_docs_page_covers_every_endpoint(store):
     page = c.get("/").text
     for path in c.get("/openapi.json").json()["paths"]:
         assert path.replace("{gauge_id}", "{id}") in page, path
+
+
+def test_steady_gauges_have_their_own_bands():
+    i, top = next(iter(shape.STEADY.items()))
+    mm = round(top * 1000)
+    assert [shape.band_of(i, v, [1, 2, 3]) for v in (mm - 1, mm)] == ["steady", "above_usual"]
+    assert shape.band_of(1, 2, [1, 2, 3]) == "high"

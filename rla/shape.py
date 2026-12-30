@@ -1,8 +1,12 @@
 """The site's compact files (millimetres, positional arrays) as the public API's objects (metres, named fields)."""
+import json
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 BANDS = ("raised", "high", "very_high")
 WINDOWS = ("6", "12", "24")
+# Gauges whose bands are centimetres apart, so a band says little: the level (m) each is out of its usual range above.
+STEADY = {int(k): v for k, v in json.loads(Path(__file__).with_name("steady.json").read_text()).items()}
 
 
 def metres(mm):
@@ -22,10 +26,12 @@ def hours(start: str, n: int) -> list[str]:
     return [stamp(t + timedelta(hours=i)) for i in range(n)]
 
 
-def band_of(level, thresholds):
-    """The highest band the level is at or above."""
+def band_of(gauge_id, level, thresholds):
+    """The highest band the level is at or above; a steady gauge is only ever in or above its usual range."""
     if level is None or not thresholds:
         return None
+    if gauge_id in STEADY:
+        return "above_usual" if level >= round(STEADY[gauge_id] * 1000) else "steady"
     reached = [b for b, t in zip(BANDS, thresholds) if t is not None and level >= t]
     return reached[-1] if reached else "normal"
 
@@ -51,7 +57,7 @@ def hourly(raw: dict) -> dict:
         "status": "held" if held else "ok",
         "held_reason": raw.get("why") if held else None,
         "level_now_m": metres(raw.get("now")),
-        "band_now": band_of(raw.get("now"), raw.get("thr")),
+        "band_now": band_of(raw["id"], raw.get("now"), raw.get("thr")),
         "thresholds_m": dict(zip(BANDS, map(metres, raw["thr"]))) if raw.get("thr") else None,
         "chance_of_reaching": None if held else windows(raw.get("p"), chances),
         "highest": None if held else windows(raw.get("wmax"), highest),
@@ -79,7 +85,7 @@ def hourly_row(gauge_id: int, raw: dict) -> dict:
         "id": gauge_id,
         "status": "held" if held else "ok",
         "level_now_m": metres(raw.get("now")),
-        "band_now": band_of(raw.get("now"), raw.get("thr")),
+        "band_now": band_of(raw["id"], raw.get("now"), raw.get("thr")),
         "highest_24h": highest(top) if top else None,
         "chance_24h": chances(p) if p else None,
     }
@@ -113,6 +119,7 @@ def gauge(s: dict) -> dict:
         "lat": s["lat"],
         "lon": s["lon"],
         "thresholds_m": {"raised": t["q90"], "high": t["q95"], "very_high": t["q99"]},
+        "steady_below_m": STEADY.get(s["id"]),
         "thresholds_provisional": bool(s.get("provisional")),
         "record": {"level_m": s["record_m"], "date": s["record_date"]},
         "accuracy_grade": acc.get("grade"),

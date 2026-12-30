@@ -23,7 +23,7 @@ LICENCE = {
 FRESH = "public, max-age=60, s-maxage=300"
 PAST = "public, max-age=86400"
 STALE_HOURS = 14
-Band = Literal["normal", "raised", "high", "very_high"]
+Band = Literal["normal", "raised", "high", "very_high", "steady", "above_usual"]
 
 
 def distance_km(lat1, lon1, lat2, lon2) -> float:

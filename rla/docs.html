@@ -36,7 +36,7 @@ table{border-collapse:collapse;width:100%}td{border-top:1px solid var(--line);pa
 <section class="ep"><h3><code>GET /v1/gauges/{id}</code></h3><p>One gauge: where it is, its Raised, High and Very high heights, and its record.</p><form><input aria-label="Request" value="/v1/gauges/10860863606"><button>Run</button></form></section>
 <section class="ep"><h3><code>GET /v1/gauges/{id}/forecast</code></h3><p>The level each hour for 72 hours with 50% and 90% ranges, the highest level expected, and the chance of reaching each height. <code>format=csv</code> for a table; <code>issue</code> for a past forecast.</p><form><input aria-label="Request" value="/v1/gauges/10860863606/forecast"><button>Run</button></form></section>
 <section class="ep"><h3><code>GET /v1/gauges/{id}/forecast/daily</code></h3><p>Each day's highest level, three days ahead. Days run 09:00 to 09:00 UTC. <code>issue</code> for a past forecast.</p><form><input aria-label="Request" value="/v1/gauges/10860863606/forecast/daily"><button>Run</button></form></section>
-<section class="ep"><h3><code>GET /v1/forecasts</code></h3><p>Every gauge in one request: the level now and the next 24 hours. <code>band</code> keeps one band: <code>normal</code>, <code>raised</code>, <code>high</code> or <code>very_high</code>.</p><form><input aria-label="Request" value="/v1/forecasts?band=very_high"><button>Run</button></form></section>
+<section class="ep"><h3><code>GET /v1/forecasts</code></h3><p>Every gauge in one request: the level now and the next 24 hours. <code>band</code> keeps one band: <code>normal</code>, <code>raised</code>, <code>high</code>, <code>very_high</code>, <code>steady</code> or <code>above_usual</code>.</p><form><input aria-label="Request" value="/v1/forecasts?band=very_high"><button>Run</button></form></section>
 <section class="ep"><h3><code>GET /v1/rivers</code></h3><p>River names and the gauges on each. Different rivers can share a name.</p><form><input aria-label="Request" value="/v1/rivers"><button>Run</button></form></section>
 <section class="ep"><h3><code>GET /v1/accuracy</code></h3><p>How past forecasts compared with what the rivers did.</p><form><input aria-label="Request" value="/v1/accuracy"><button>Run</button></form></section>
 <section class="ep"><h3><code>GET /v1/status</code></h3><p>The newest forecasts and the past ones still held.</p><form><input aria-label="Request" value="/v1/status"><button>Run</button></form></section>
@@ -47,6 +47,7 @@ table{border-collapse:collapse;width:100%}td{border-top:1px solid var(--line);pa
 <tr><td>Heights</td><td>Metres on the gauge's own scale, so they don't compare between gauges.</td></tr>
 <tr><td>Times</td><td>UTC.</td></tr>
 <tr><td><code>raised</code>, <code>high</code>, <code>very_high</code></td><td>Heights the river's daily peak passes on about 36, 18 and 4 days a year.</td></tr>
+<tr><td><code>steady</code>, <code>above_usual</code></td><td>For 115 gauges whose level barely moves: in, or above, their usual range. Raised and High say little there.</td></tr>
 <tr><td><code>held</code></td><td>No forecast this time; <code>held_reason</code> says why.</td></tr>
 <tr><td><code>null</code> chance</td><td>The river is already at or above that height, or this gauge's chances aren't dependable enough to give.</td></tr>
 </table>

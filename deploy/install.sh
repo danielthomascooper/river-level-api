@@ -5,7 +5,7 @@ set -euo pipefail
 OWNER=habrt
 here=$(cd "$(dirname "$0")" && pwd)
 [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
-[ -f /srv/river-api/app/VERSION ] || { install -d -o "$OWNER" -g "$OWNER" /srv/river-api /srv/river-api/app /srv/river-api/data; }
+install -d -o "$OWNER" -g "$OWNER" /srv/river-api /srv/river-api/app /srv/river-api/data
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
@@ -20,5 +20,6 @@ if ufw status | grep -q "Status: active"; then ufw allow 80/tcp; ufw allow 443/t
 systemctl daemon-reload
 systemctl enable -q river-api.service river-api-reload.path caddy
 systemctl restart river-api-reload.path caddy
-[ -f /srv/river-api/app/VERSION ] && systemctl restart river-api
+if [ -f /srv/river-api/app/VERSION ]; then systemctl restart river-api; fi
+systemctl is-active caddy river-api-reload.path
 echo "=== setup finished ==="
