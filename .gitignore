@@ -9,3 +9,6 @@ warehouse/.user.yml
 *.duckdb
 /sample/
 /lake-data/
+.terraform/
+*.tfstate*
+*.tfvars

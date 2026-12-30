@@ -1,0 +1,333 @@
+{
+ "flood_messages": {
+  "dated": false,
+  "columns": [
+   {
+    "name": "sent_uk",
+    "type": "timestamp"
+   },
+   {
+    "name": "region",
+    "type": "string"
+   },
+   {
+    "name": "area_code",
+    "type": "string"
+   },
+   {
+    "name": "area_name",
+    "type": "string"
+   },
+   {
+    "name": "type",
+    "type": "string"
+   }
+  ]
+ },
+ "forecast_daily": {
+  "dated": true,
+  "columns": [
+   {
+    "name": "issued",
+    "type": "date"
+   },
+   {
+    "name": "gauge_id",
+    "type": "bigint"
+   },
+   {
+    "name": "lead_days",
+    "type": "smallint"
+   },
+   {
+    "name": "day",
+    "type": "date"
+   },
+   {
+    "name": "p05",
+    "type": "float"
+   },
+   {
+    "name": "p25",
+    "type": "float"
+   },
+   {
+    "name": "p50",
+    "type": "float"
+   },
+   {
+    "name": "p75",
+    "type": "float"
+   },
+   {
+    "name": "p95",
+    "type": "float"
+   },
+   {
+    "name": "p99",
+    "type": "float"
+   },
+   {
+    "name": "chance_raised",
+    "type": "float"
+   },
+   {
+    "name": "chance_high",
+    "type": "float"
+   },
+   {
+    "name": "chance_very_high",
+    "type": "float"
+   }
+  ]
+ },
+ "forecast_hourly": {
+  "dated": true,
+  "columns": [
+   {
+    "name": "issued",
+    "type": "timestamp"
+   },
+   {
+    "name": "gauge_id",
+    "type": "bigint"
+   },
+   {
+    "name": "lead_h",
+    "type": "smallint"
+   },
+   {
+    "name": "valid",
+    "type": "timestamp"
+   },
+   {
+    "name": "p05",
+    "type": "float"
+   },
+   {
+    "name": "p25",
+    "type": "float"
+   },
+   {
+    "name": "p50",
+    "type": "float"
+   },
+   {
+    "name": "p75",
+    "type": "float"
+   },
+   {
+    "name": "p95",
+    "type": "float"
+   }
+  ]
+ },
+ "gauge_warning_areas": {
+  "dated": false,
+  "columns": [
+   {
+    "name": "area_code",
+    "type": "string"
+   },
+   {
+    "name": "gauge_id",
+    "type": "bigint"
+   }
+  ]
+ },
+ "gauges": {
+  "dated": false,
+  "columns": [
+   {
+    "name": "id",
+    "type": "bigint"
+   },
+   {
+    "name": "name",
+    "type": "string"
+   },
+   {
+    "name": "river",
+    "type": "string"
+   },
+   {
+    "name": "region",
+    "type": "string"
+   },
+   {
+    "name": "lat",
+    "type": "double"
+   },
+   {
+    "name": "lon",
+    "type": "double"
+   },
+   {
+    "name": "steady_below_m",
+    "type": "double"
+   },
+   {
+    "name": "thresholds_provisional",
+    "type": "boolean"
+   },
+   {
+    "name": "accuracy_grade",
+    "type": "string"
+   },
+   {
+    "name": "official_page",
+    "type": "string"
+   },
+   {
+    "name": "raised_m",
+    "type": "double"
+   },
+   {
+    "name": "high_m",
+    "type": "double"
+   },
+   {
+    "name": "very_high_m",
+    "type": "double"
+   },
+   {
+    "name": "record_m",
+    "type": "double"
+   },
+   {
+    "name": "record_date",
+    "type": "string"
+   }
+  ]
+ },
+ "issue_hourly": {
+  "dated": true,
+  "columns": [
+   {
+    "name": "issued",
+    "type": "timestamp"
+   },
+   {
+    "name": "made",
+    "type": "timestamp"
+   },
+   {
+    "name": "gauge_id",
+    "type": "bigint"
+   },
+   {
+    "name": "held",
+    "type": "boolean"
+   },
+   {
+    "name": "held_reason",
+    "type": "string"
+   },
+   {
+    "name": "level_now_m",
+    "type": "float"
+   },
+   {
+    "name": "threshold_raised_m",
+    "type": "float"
+   },
+   {
+    "name": "threshold_high_m",
+    "type": "float"
+   },
+   {
+    "name": "threshold_very_high_m",
+    "type": "float"
+   },
+   {
+    "name": "chance_raised_6h",
+    "type": "float"
+   },
+   {
+    "name": "chance_high_6h",
+    "type": "float"
+   },
+   {
+    "name": "chance_very_high_6h",
+    "type": "float"
+   },
+   {
+    "name": "chance_raised_12h",
+    "type": "float"
+   },
+   {
+    "name": "chance_high_12h",
+    "type": "float"
+   },
+   {
+    "name": "chance_very_high_12h",
+    "type": "float"
+   },
+   {
+    "name": "chance_raised_24h",
+    "type": "float"
+   },
+   {
+    "name": "chance_high_24h",
+    "type": "float"
+   },
+   {
+    "name": "chance_very_high_24h",
+    "type": "float"
+   },
+   {
+    "name": "highest_6h_p05",
+    "type": "float"
+   },
+   {
+    "name": "highest_6h_p50",
+    "type": "float"
+   },
+   {
+    "name": "highest_6h_p95",
+    "type": "float"
+   },
+   {
+    "name": "highest_12h_p05",
+    "type": "float"
+   },
+   {
+    "name": "highest_12h_p50",
+    "type": "float"
+   },
+   {
+    "name": "highest_12h_p95",
+    "type": "float"
+   },
+   {
+    "name": "highest_24h_p05",
+    "type": "float"
+   },
+   {
+    "name": "highest_24h_p50",
+    "type": "float"
+   },
+   {
+    "name": "highest_24h_p95",
+    "type": "float"
+   }
+  ]
+ },
+ "observed_hourly": {
+  "dated": true,
+  "columns": [
+   {
+    "name": "gauge_id",
+    "type": "bigint"
+   },
+   {
+    "name": "time",
+    "type": "timestamp"
+   },
+   {
+    "name": "level_m",
+    "type": "float"
+   }
+  ]
+ }
+}

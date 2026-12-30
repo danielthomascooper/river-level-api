@@ -66,7 +66,18 @@ group by lead_h order by lead_h;
 
 Checks run on every build: one row per forecast hour, ranges in order, chances that make sense against each other, every key matched, and no missing runs. GitHub runs them all on made-up data at each push.
 
-Known gaps: hourly runs start on 19 December 2026, and those before 30 December 16:00 were rebuilt from the saved model output. Daily issues from 10 October to 15 November 2026 are missing.
+## On AWS
+
+`aws/` describes a cloud copy of the lake in Terraform: a private S3 bucket, Glue tables that find each new day by its path, an Athena workgroup that stops any query reading over 1 GB, a budget alert created before anything else, and an upload user that can only add lake files. It is validated on each push but not deployed yet.
+
+```bash
+cd aws && terraform init && terraform apply -var alert_email=you@example.com
+./upload.sh LAKE "$(terraform output -raw bucket)"
+```
+
+## Known gaps
+
+Hourly runs start on 19 December 2026, and those before 30 December 16:00 were rebuilt from the saved model output. Daily issues from 10 October to 15 November 2026 are missing.
 
 ## Run it
 
