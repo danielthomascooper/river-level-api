@@ -155,14 +155,37 @@ def test_rate_limit(store):
     assert ask("2.2.2.2").status_code == 200 and c.get("/healthz").status_code == 200
 
 
+def codes(c, path, n, ip="1.1.1.1"):
+    return [c.get(path, headers={"x-real-ip": ip}).status_code for _ in range(n)]
+
+
+@pytest.mark.parametrize("path", ["/v1/forecasts", "/v1/rivers", "/v1/gauges?limit=2000", "/v1/gauges?limit=%2B2000", "/v1/gauges?limit=0000000002000", "/v1/gauges?limit=1&limit=2000"])
+def test_bulk_requests_cost_more(store, path):
+    assert codes(client(store, per_minute=12), path, 3) == [200, 200, 429]
+
+
+def test_day_limit(store):
+    c = client(store, per_day=3)
+    assert codes(c, "/v1/status", 4) == [200, 200, 200, 429]
+    assert "a day" in c.get("/v1/status", headers={"x-real-ip": "1.1.1.1"}).json()["detail"]
+
+
+def test_total_limit_spares_health_and_is_not_spent_by_refused_clients(store):
+    c = client(store, per_minute=1, total_per_second=1)
+    assert codes(c, "/v1/status", 20) == [200] + [429] * 19
+    assert [codes(c, "/v1/status", 1, f"2.2.2.{i}")[0] for i in range(5)] == [200] * 4 + [503]
+    assert c.get("/healthz").status_code == 200
+
+
 def test_buckets_refill_and_stay_bounded():
     t = [0.0]
     b = Buckets(60, clock=lambda: t[0], max_clients=3)
-    assert all(b.take("a")[0] for _ in range(60)) and not b.take("a")[0]
+    b.pay("a", 60)
+    assert b.wait("a") == 1 and b.wait("a", 5) == 5
     t[0] = 1.0
-    assert b.take("a")[0] and not b.take("a")[0]
+    assert b.wait("a") == 0
     for k in "bcdef":
-        b.take(k)
+        b.pay(k)
     assert len(b.seen) == 3
 
 

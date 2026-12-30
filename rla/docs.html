@@ -53,7 +53,7 @@ table{border-collapse:collapse;width:100%}td{border-top:1px solid var(--line);pa
 </table>
 
 <h2>Limits</h2>
-<p>60 requests a minute for each address; beyond that the answer is <code>429</code> with <code>Retry-After</code>. For many gauges, use <code>/v1/forecasts</code>. There is no uptime promise.</p>
+<p>Each address gets 60 requests a minute and 5,000 a day. Requests for every gauge at once (<code>/v1/forecasts</code>, <code>/v1/rivers</code>, or <code>/v1/gauges</code> with a <code>limit</code> over 200) count as 5. Past that the answer is <code>429</code>, and <code>Retry-After</code> gives the seconds to wait. For many gauges, <code>/v1/forecasts</code> is still the cheapest way. There is no uptime promise.</p>
 
 <h2>Terms</h2>
 <p>Forecasts are <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>: credit River Level Outlook (flood.habrt.com) and share adaptations under the same terms. They are made from open data by the Environment Agency, Natural Resources Wales, the Met Office, NOAA and others, <a href="https://flood.habrt.com/about">listed here</a>.</p>

@@ -16,7 +16,7 @@ These are a hobby project's forecasts, not a flood warning service. Official war
 - The forecast job writes JSON files; `rla.ingest` loads each run into its own SQLite file and renames it into place. Files never change after that, so requests need no locks and never see half a forecast.
 - `rla.app` (FastAPI) answers from those files. It runs with no write access, no home folders and no outbound network.
 - Caddy handles HTTPS. It also serves the website's own files under `/site` straight from disk, so the website doesn't depend on the API process.
-- Each address gets 60 requests a minute.
+- Each address gets 60 requests a minute and 5,000 a day, bulk requests count as 5, and there is a cap on everyone together.
 
 ## Run it
 

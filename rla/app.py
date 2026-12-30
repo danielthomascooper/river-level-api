@@ -48,7 +48,7 @@ class Catalogue:
         return self
 
 
-def create_app(root, per_minute: int = 60, now=lambda: datetime.now(timezone.utc)) -> FastAPI:
+def create_app(root, per_minute: int = 60, per_day: int = 5000, total_per_second: int = 100, now=lambda: datetime.now(timezone.utc)) -> FastAPI:
     store = Store(root)
     catalogue = Catalogue(store)
     app = FastAPI(
@@ -194,9 +194,9 @@ def create_app(root, per_minute: int = 60, now=lambda: datetime.now(timezone.utc
     def accuracy():
         return reply(catalogue.get().accuracy)
 
-    app.add_middleware(Edge, buckets=Buckets(per_minute))
+    app.add_middleware(Edge, minute=Buckets(per_minute), day=Buckets(per_day, 86400), everyone=Buckets(total_per_second * 5, 5))
     return app
 
 
 def from_env() -> FastAPI:
-    return create_app(os.environ["RLA_DATA"], int(os.environ.get("RLA_PER_MINUTE", "60")))
+    return create_app(os.environ["RLA_DATA"])
