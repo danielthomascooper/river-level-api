@@ -61,3 +61,23 @@ def test_dataset_keeps_provisional_heights_apart(tmp_path):
     assert not [c for c in pq.read_schema(next((out / "data/issue_hourly").glob("*.parquet"))).names if c.startswith("threshold")]
     assert rows["forecast_hourly"] == 32 * 12 * 72
     assert "{{" not in dataset.card(out, rows)
+
+
+def test_website_record(tmp_path):
+    import duckdb
+    from lake import record
+    db = tmp_path / "w.duckdb"
+    c = duckdb.connect(str(db))
+    c.execute("""
+        create table fct_forecast_scored as select timestamptz '2026-01-01 04:00+00' issued, timestamptz '2026-01-01 10:00+00' valid_at, 6 lead_h, 0.02 error_m, true in_90_range, 'high' level_band;
+        create table dim_gauge as select 1 gauge_id, 'Bridge' gauge_name, 'Avon' river;
+        create table fct_high_crossing as select * from (values
+            (1, timestamptz '2026-01-01 12:00+00', 4, 0.8, true, 5.5), (1, timestamptz '2026-01-03 12:00+00', 4, 0.1, false, null),
+            (1, timestamptz '2026-01-05 12:00+00', 4, null, false, null), (1, timestamptz '2026-01-07 12:00+00', 1, 0.9, true, 3.0)
+        ) t(gauge_id, crossed_at, issues_before, highest_chance, was_flagged, hours_ahead);
+        create table fct_high_flag as select * from (values (0.8, true), (0.35, false)) t(highest_chance, came_true)""")
+    c.close()
+    d = record.record(db)
+    assert d["reached"] == {"n": 3, "shown": 1, "no_chance": 1, "median_hours": 6}
+    assert d["shown"] == {"likely": {"n": 1, "came_true": 1}, "possible": {"n": 1, "came_true": 0}}
+    assert [(r["at"], r["hours"]) for r in d["recent"]] == [("2026-01-03T12:00Z", None), ("2026-01-01T12:00Z", 5)]

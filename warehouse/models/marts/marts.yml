@@ -40,7 +40,13 @@ models:
       - name: gauge_id
         data_tests: [not_null, {relationships: {arguments: {to: ref('dim_gauge'), field: gauge_id}}}]
       - {name: was_flagged, description: False also where the gauge's chances are not given.}
-      - {name: hours_ahead, description: From the first flagged forecast to the crossing.}
+      - {name: hours_ahead, description: From when the first flagged forecast was ready to the crossing.}
+  - name: fct_high_flag
+    description: Each spell of forecasts giving High a 30% chance or more, and whether the river got there. Forecasts less than a day apart are one spell, so one storm at one gauge counts once.
+    columns:
+      - name: gauge_id
+        data_tests: [not_null, {relationships: {arguments: {to: ref('dim_gauge'), field: gauge_id}}}]
+      - {name: came_true, description: The river reached High between the first forecast and 24 hours after the last., data_tests: [not_null]}
   - name: accuracy_by_lead
     description: Forecast error by hours ahead and the band the river turned out to be in. Picking hours by outcome favours cases that were under-forecast.
   - name: issue_quality

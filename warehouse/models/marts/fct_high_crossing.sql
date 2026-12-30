@@ -15,19 +15,20 @@ crossings as (
     where level_m >= high_m and highest_before < high_m and hours_before >= 20
 ),
 said as (
+    -- Counted from when a forecast was ready, not from the hour it was made for.
     select
         c.gauge_id, c.crossed_at,
         count(i.issued) as issues_before,
         max(i.chance_high_24h) as highest_chance,
-        min(i.issued) filter (where i.chance_high_24h >= {{ var('flag_chance') }}) as first_flagged_at
+        min(i.made) filter (where i.chance_high_24h >= {{ var('flag_chance') }}) as first_flagged_at
     from crossings c
     left join {{ ref('stg_hourly_issues') }} i
-        on i.gauge_id = c.gauge_id and i.issued < c.crossed_at and i.issued >= c.crossed_at - interval 24 hour
+        on i.gauge_id = c.gauge_id and i.made < c.crossed_at and i.issued >= c.crossed_at - interval 24 hour
     group by all
 )
 select
     c.gauge_id, c.crossed_at, c.level_m, s.issues_before::int as issues_before, s.highest_chance, s.first_flagged_at,
     s.first_flagged_at is not null as was_flagged,
-    date_diff('hour', s.first_flagged_at, c.crossed_at) as hours_ahead
+    date_diff('minute', s.first_flagged_at, c.crossed_at) / 60 as hours_ahead
 from crossings c
 join said s using (gauge_id, crossed_at)
