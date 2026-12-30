@@ -44,3 +44,20 @@ def test_daily(store, tmp_path):  # noqa: F811
     assert build.add_daily(tmp_path / "issues", tmp_path / "lake") == ["2026-12-29"]
     r, = read(tmp_path / "lake/forecast_daily/date=2026-12-29/2026-12-29.parquet")
     assert r["p50"] == 2 and r["chance_very_high"] is None and str(r["day"]) == "2026-12-30"
+
+
+def test_dataset_keeps_provisional_heights_apart(tmp_path):
+    import pyarrow.parquet as pq
+    from lake import dataset
+    from warehouse import sample
+    lake, out = tmp_path / "lake", tmp_path / "out"
+    sample.main(lake)
+    t = pq.read_table(lake / "gauges.parquet").to_pylist()
+    t[0]["thresholds_provisional"] = True
+    build.write(lake / "gauges.parquet", t, pq.read_schema(lake / "gauges.parquet"))
+    rows = dataset.build(lake, out)
+    g = pq.read_table(out / "data/gauges/gauges.parquet").to_pylist()
+    assert g[0]["high_m"] is None and g[1]["high_m"] == 1.8 and rows["provisional_heights"] == 1
+    assert not [c for c in pq.read_schema(next((out / "data/issue_hourly").glob("*.parquet"))).names if c.startswith("threshold")]
+    assert rows["forecast_hourly"] == 32 * 12 * 72
+    assert "{{" not in dataset.card(out, rows)
