@@ -1,0 +1,46 @@
+import json
+from datetime import datetime, timezone
+
+import pyarrow.parquet as pq
+import pytest
+
+pytest.importorskip("pyarrow")
+from lake import build
+from rla import ingest
+from test_api import N, store, write_hourly  # noqa: F401
+
+read = lambda p: pq.ParquetFile(p).read().to_pylist()
+
+
+def test_an_issue_becomes_tables(store, tmp_path):  # noqa: F811
+    lake = tmp_path / "lake"
+    assert build.add_hourly(store, lake) == ["20261230T16"]
+    f = read(lake / "forecast_hourly/date=2026-12-30/20261230T16.parquet")
+    assert len(f) == N and {r["gauge_id"] for r in f} == {1}
+    assert (f[0]["lead_h"], round(f[0]["p50"], 3), round(f[0]["p05"], 3), round(f[0]["p75"], 3)) == (1, 2.1, 1.9, 2.15)
+    ok, held = read(lake / "issue_hourly/date=2026-12-30/20261230T16.parquet")
+    assert not ok["held"] and round(ok["chance_high_24h"], 2) == 0.6 and ok["chance_very_high_24h"] is None and round(ok["highest_6h_p50"], 2) == 2.11
+    assert held["held"] and held["held_reason"] == "no level reading" and held["highest_6h_p50"] is None
+    assert build.add_hourly(store, lake) == []
+
+
+def test_levels_gain_and_correct_but_never_lose(tmp_path):
+    t = [datetime(2026, 12, 30, h, tzinfo=timezone.utc) for h in range(3)]
+    build.merge_observed(tmp_path, {(1, t[0]): 1.0, (1, t[1]): 1.5})
+    build.merge_observed(tmp_path, {(1, t[1]): 2.0, (1, t[2]): 2.5})
+    rows = read(tmp_path / "observed_hourly/date=2026-12-30/levels.parquet")
+    assert [r["level_m"] for r in rows] == [1.0, 2.0, 2.5]
+
+
+def test_gaps_are_reported(store, tmp_path):  # noqa: F811
+    ingest.hourly(store, write_hourly(tmp_path / "later", "2026-12-31T04:00Z"), 1)
+    build.add_hourly(store, tmp_path / "lake")
+    assert build.missing(tmp_path / "lake") == ["20261230T22"]
+
+
+def test_daily(store, tmp_path):  # noqa: F811
+    (tmp_path / "issues").mkdir()
+    (tmp_path / "issues/2026-12-29.json").write_text((tmp_path / "daily/forecast.json").read_text())
+    assert build.add_daily(tmp_path / "issues", tmp_path / "lake") == ["2026-12-29"]
+    r, = read(tmp_path / "lake/forecast_daily/date=2026-12-29/2026-12-29.parquet")
+    assert r["p50"] == 2 and r["chance_very_high"] is None and str(r["day"]) == "2026-12-30"

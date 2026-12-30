@@ -13,7 +13,7 @@ N = 72
 
 
 def gauge_file(i, issue, held=False):
-    d = {"id": i, "issue": issue, "held": int(held), "why": "no level reading" if held else None, "thr": [1000, 2000, 3000],
+    d = {"id": i, "issue": issue, "made": issue, "held": int(held), "why": "no level reading" if held else None, "thr": [1000, 2000, 3000],
          "now": None if held else 2000, "obs": {"t0": "2026-12-30T15:00Z", "l": [1990, None]}}
     if not held:
         d |= {"fc": {"t0": "2026-12-30T17:00Z", **{k: [v] * N for k, v in dict(m=2100, lo50=2050, hi50=2150, lo90=1900, hi90=2300).items()}},
