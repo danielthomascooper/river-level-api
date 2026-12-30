@@ -1,0 +1,38 @@
+[Unit]
+Description=River Level API
+After=network.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/srv/river-api/app
+Environment=RLA_DATA=/srv/river-api/data PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m uvicorn --factory rla.app:from_env --host 127.0.0.1 --port 8090 --http h11 --no-access-log --no-server-header --limit-concurrency 100
+Restart=always
+RestartSec=3
+MemoryMax=400M
+CPUQuota=100%
+Nice=5
+# It only answers the local proxy: no outbound network, no home folders, nothing writable.
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictAddressFamilies=AF_INET AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectProc=invisible
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

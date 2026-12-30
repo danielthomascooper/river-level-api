@@ -1,0 +1,28 @@
+{
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 10s
+			idle 2m
+		}
+	}
+}
+
+{$RLA_SITE:api.habrt.com} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	# The website's own files, straight from disk: they keep working if the API is down or limiting.
+	handle_path /site/* {
+		root * {$RLA_DATA:/srv/river-api/data}/site/current
+		header Cache-Control "public, max-age=60, s-maxage=300, stale-while-revalidate=600"
+		header Access-Control-Allow-Origin *
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8090 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}

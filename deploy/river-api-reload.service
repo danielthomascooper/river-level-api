@@ -1,0 +1,6 @@
+[Unit]
+Description=Restart the River Level API
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl restart river-api.service

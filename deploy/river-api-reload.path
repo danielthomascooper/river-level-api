@@ -1,0 +1,8 @@
+[Unit]
+Description=Restart the River Level API when a new version is deployed
+
+[Path]
+PathChanged=/srv/river-api/app/VERSION
+
+[Install]
+WantedBy=multi-user.target
