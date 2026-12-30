@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import pyarrow.parquet as pq
 import pytest
@@ -35,7 +35,7 @@ def test_levels_gain_and_correct_but_never_lose(tmp_path):
 def test_gaps_are_reported(store, tmp_path):  # noqa: F811
     ingest.hourly(store, write_hourly(tmp_path / "later", "2026-12-31T04:00Z"), 1)
     build.add_hourly(store, tmp_path / "lake")
-    assert build.missing(tmp_path / "lake") == ["20261230T22"]
+    assert build.missing(tmp_path / "lake", "issue_hourly", "%Y%m%dT%H", timedelta(hours=6)) == ["20261230T22"]
 
 
 def test_daily(store, tmp_path):  # noqa: F811

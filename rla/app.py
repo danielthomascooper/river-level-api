@@ -162,7 +162,7 @@ def create_app(root, per_minute: int = 60, per_day: int = 5000, total_per_second
             w.writerows(out["forecast"])
             return Response(text.getvalue(), media_type="text/csv", headers={
                 "cache-control": cache, "content-disposition": f'inline; filename="{gauge_id}.csv"'})
-        return reply({"gauge": {k: g[k] for k in ("id", "name", "river")}, **out}, cache)
+        return reply({"gauge": {k: g[k] for k in ("id", "name", "river")}, "thresholds_credit": g.get("thresholds_credit"), **out}, cache)
 
     @app.get("/v1/gauges/{gauge_id}/forecast/daily", summary="Daily highest level, three days ahead")
     def forecast_daily(

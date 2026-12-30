@@ -211,3 +211,10 @@ def test_steady_gauges_have_their_own_bands():
     mm = round(top * 1000)
     assert [shape.band_of(i, v, [1, 2, 3]) for v in (mm - 1, mm)] == ["steady", "above_usual"]
     assert shape.band_of(1, 2, [1, 2, 3]) == "high"
+
+
+def test_provisional_heights_carry_their_credit(store):
+    s = {"id": 3, "name": "a", "region": "b", "lat": 1, "lon": 1, "thresholds_m": {"q90": 1, "q95": 2, "q99": 3}, "record_m": 1, "record_date": None}
+    assert "RiverLevels.uk" in shape.gauge({**s, "provisional": True})["thresholds_credit"]["text"]
+    assert shape.gauge(s)["thresholds_credit"] is None
+    assert "riverlevels.uk" in client(store).get("/").text

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# One-time server setup, as root:  sudo bash install.sh
+# One-time server setup, as root:  sudo bash install.sh ACCOUNT
 # Later versions go out with push.sh, which needs no root.
 set -euo pipefail
-OWNER=habrt
+OWNER=${1:?the account that will deploy and load data}
 here=$(cd "$(dirname "$0")" && pwd)
 [ "$(id -u)" = 0 ] || { echo "run with sudo" >&2; exit 1; }
 install -d -o "$OWNER" -g "$OWNER" /srv/river-api /srv/river-api/app /srv/river-api/data

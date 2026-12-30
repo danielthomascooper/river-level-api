@@ -1,0 +1,6 @@
+fastapi>=0.118
+uvicorn>=0.38
+pyarrow>=20
+duckdb>=1.4
+httpx
+pytest

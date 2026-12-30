@@ -14,7 +14,7 @@ import argparse
 import json
 import os
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pyarrow as pa
@@ -134,23 +134,23 @@ def add_daily(src: Path, lake: Path) -> list[str]:
 def add_gauges(store: Store, lake: Path) -> int:
     rows = []
     for g in store.catalogue()["gauges"]:
-        flat = {k: v for k, v in g.items() if k not in ("thresholds_m", "record")}
+        flat = {k: v for k, v in g.items() if k not in ("thresholds_m", "thresholds_credit", "record")}
         rows.append({**flat, **{f"{b}_m": v for b, v in g["thresholds_m"].items()}, "record_m": g["record"]["level_m"], "record_date": g["record"]["date"]})
     write(lake / "gauges.parquet", rows, pa.Table.from_pylist(rows).schema)
     return len(rows)
 
 
-def missing(lake: Path, step_h: int = 6) -> list[str]:
-    """Hourly issues absent between the first and last held."""
-    have = sorted(p.stem for p in (lake / "issue_hourly").glob("date=*/*.parquet"))
+def missing(lake: Path, table: str, pattern: str, step: timedelta) -> list[str]:
+    """Issues absent between the first and last held."""
+    have = {p.stem for p in (lake / table).glob("date=*/*.parquet")}
     if not have:
         return []
-    t, end = (datetime.strptime(s, "%Y%m%dT%H").replace(tzinfo=timezone.utc) for s in (have[0], have[-1]))
+    t, end = (datetime.strptime(s, pattern) for s in (min(have), max(have)))
     gaps = []
     while t < end:
-        t += timedelta(hours=step_h)
-        if f"{t:%Y%m%dT%H}" not in have:
-            gaps.append(f"{t:%Y%m%dT%H}")
+        t += step
+        if t.strftime(pattern) not in have:
+            gaps.append(t.strftime(pattern))
     return gaps
 
 
@@ -164,8 +164,11 @@ def main() -> None:
     new = add_hourly(store, a.lake)
     days = add_daily(a.daily, a.lake) if a.daily else []
     n = add_gauges(store, a.lake)
-    gaps = missing(a.lake)
-    print(f"lake: {len(new)} hourly and {len(days)} daily issues added, {n} gauges, {len(gaps)} hourly issues missing {' '.join(gaps[-8:])}")
+    print(f"lake: {len(new)} hourly and {len(days)} daily issues added, {n} gauges")
+    for table, pattern, step in (("issue_hourly", "%Y%m%dT%H", timedelta(hours=6)), ("forecast_daily", "%Y-%m-%d", timedelta(days=1))):
+        gaps = missing(a.lake, table, pattern, step)
+        if gaps:
+            print(f"lake: {table} is missing {len(gaps)}, {gaps[0]} to {gaps[-1]}")
 
 
 if __name__ == "__main__":

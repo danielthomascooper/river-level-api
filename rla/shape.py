@@ -8,6 +8,15 @@ WINDOWS = ("6", "12", "24")
 # Gauges whose bands are centimetres apart, so a band says little: the level (m) each is out of its usual range above.
 STEADY = {int(k): v for k, v in json.loads(Path(__file__).with_name("steady.json").read_text()).items()}
 
+# Provisional gauges' heights come from RiverLevels.uk's records, whose licence asks for this wherever they appear.
+PROVISIONAL_CREDIT = {
+    "text": "Provisional heights derived from historical daily river levels published by RiverLevels.uk "
+            "(https://riverlevels.uk), with spikes and implausible values removed. Contains Environment Agency data "
+            "(c) Crown copyright, Open Government Licence v3.0.",
+    "name": "CC BY-SA 2.0 UK: England & Wales",
+    "url": "https://creativecommons.org/licenses/by-sa/2.0/uk/",
+}
+
 
 def metres(mm):
     return None if mm is None else round(mm / 1000, 3)
@@ -121,6 +130,7 @@ def gauge(s: dict) -> dict:
         "thresholds_m": {"raised": t["q90"], "high": t["q95"], "very_high": t["q99"]},
         "steady_below_m": STEADY.get(s["id"]),
         "thresholds_provisional": bool(s.get("provisional")),
+        "thresholds_credit": PROVISIONAL_CREDIT if s.get("provisional") else None,
         "record": {"level_m": s["record_m"], "date": s["record_date"]},
         "accuracy_grade": acc.get("grade"),
         "official_page": s.get("ea_live_url"),
