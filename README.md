@@ -68,7 +68,7 @@ Checks run on every build: one row per forecast hour, ranges in order, chances t
 
 ## On AWS
 
-`aws/` describes a cloud copy of the lake in Terraform: a private S3 bucket, Glue tables that find each new day by its path, an Athena workgroup that stops any query reading over 1 GB, a budget alert created before anything else, and an upload user that can only add lake files. It is validated on each push but not deployed yet.
+`aws/` describes a cloud copy of the lake in Terraform: a private S3 bucket, Glue tables that find each new day by its path, an Athena workgroup that stops any query reading over 1 GB, a budget alert created before anything else, and an upload user that can only add lake files. It is deployed in London and validated on each push. Row counts and accuracy figures from Athena match the home copy.
 
 ```bash
 cd aws && terraform init && terraform apply -var alert_email=you@example.com
