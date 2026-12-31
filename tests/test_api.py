@@ -218,3 +218,15 @@ def test_provisional_heights_carry_their_credit(store):
     assert "RiverLevels.uk" in shape.gauge({**s, "provisional": True})["thresholds_credit"]["text"]
     assert shape.gauge(s)["thresholds_credit"] is None
     assert "riverlevels.uk" in client(store).get("/").text
+
+
+def test_extra_site_files_outlive_a_release(tmp_path):
+    s, src = Store(tmp_path / "data"), tmp_path / "hourly"
+    src.mkdir()
+    (src / "latest.json").write_text("{}")
+    (s.root / "extra").mkdir(parents=True)
+    (s.root / "extra/record.json").write_text("[1]")
+    for release in ("20260101T04", "20260101T10"):
+        s.write_site(release, src)
+        assert (s.root / "site/current/v1/record.json").read_text() == "[1]"
+        assert (s.root / "site/current/v1/hourly/latest.json").exists()

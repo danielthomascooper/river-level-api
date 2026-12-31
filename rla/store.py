@@ -111,6 +111,9 @@ class Store:
         tmp = site / f".{release}.tmp"
         shutil.rmtree(tmp, ignore_errors=True)
         shutil.copytree(hourly_dir, tmp / "v1" / "hourly")
+        # Files for the website that no forecast run makes, such as the nightly accuracy record.
+        if (self.root / "extra").is_dir():
+            shutil.copytree(self.root / "extra", tmp / "v1", dirs_exist_ok=True)
         link = site / ".current.tmp"
         link.unlink(missing_ok=True)
         old = os.readlink(site / "current") if (site / "current").is_symlink() else None
